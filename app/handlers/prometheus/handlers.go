@@ -9,15 +9,15 @@ import (
 )
 
 func GetTargets(w http.ResponseWriter, r *http.Request) {
-	tgs := targets.GetTargets()
-	err := json.NewEncoder(w).Encode(tgs)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
 
-	if err != nil {
+	tgs := targets.GetTargets()
+	if err := json.NewEncoder(w).Encode(tgs); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
 	log.Println("Prometheus HTTP CD: ok")
 }
