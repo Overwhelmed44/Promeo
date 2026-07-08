@@ -1,2 +1,3 @@
-test.bat
+*.bat
 test-*.json
+.env

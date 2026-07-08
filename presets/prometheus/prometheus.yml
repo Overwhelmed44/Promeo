@@ -3,7 +3,7 @@ global:
   evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: "test"
+  - job_name: dynamic
     http_sd_configs:
       - url: http://localhost:9009/targets
         refresh_interval: 60s
