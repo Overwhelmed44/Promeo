@@ -1,4 +1,4 @@
-package server
+package handlers
 
 import (
 	"encoding/json"
@@ -8,18 +8,17 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Overwhelmed44/promeo/app/targets"
 	"github.com/dmitrymomot/saaskit/pkg/clientip"
 )
 
-func (h *HandlerManager) Register(w http.ResponseWriter, r *http.Request) {
+func (hm *HandlerManager) Register(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 
 		return
 	}
 
-	aStatus := h.AuthRequest(r.Header)
+	aStatus := hm.am.AuthRequest(r.Header)
 	if !aStatus {
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 
@@ -55,7 +54,7 @@ func (h *HandlerManager) Register(w http.ResponseWriter, r *http.Request) {
 		addr = fmt.Sprintf("%s:9100", clientip.GetIP(r))
 	}
 
-	ex := targets.AddTarget(addr, rData.Labels)
+	ex := hm.tm.AddTarget(addr, rData.Labels)
 
 	if ex {
 		log.Printf("Node verified: %s\n", addr)

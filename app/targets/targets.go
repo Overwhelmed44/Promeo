@@ -7,26 +7,34 @@ type promTarget struct {
 }
 type storeTargets target
 
-var targets storeTargets = make(storeTargets)
+type TargetManager struct {
+	targets storeTargets
+}
 
-func AddTarget(host string, labels map[string]string) bool {
-	_, ex := targets[host]
+func NewTargetManager() *TargetManager {
+	return &TargetManager{
+		targets: make(storeTargets),
+	}
+}
+
+func (tm *TargetManager) AddTarget(host string, labels map[string]string) bool {
+	_, ex := tm.targets[host]
 
 	if !ex {
-		targets[host] = labels
+		tm.targets[host] = labels
 	}
 
 	return ex
 }
 
-func RemoveTarget(host string) {
-	delete(targets, host)
+func (tm *TargetManager) RemoveTarget(host string) {
+	delete(tm.targets, host)
 }
 
-func GetTargets() []promTarget {
+func (tm *TargetManager) GetTargets() []promTarget {
 	pt := []promTarget{}
 
-	for targetHost, labels := range targets {
+	for targetHost, labels := range tm.targets {
 		pt = append(pt, promTarget{
 			Hosts:  []string{targetHost},
 			Labels: labels,

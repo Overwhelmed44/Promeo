@@ -1,4 +1,4 @@
-package server
+package handlers
 
 type RegisterModel struct {
 	Addr   *string           `json:"addr,omitempty"`

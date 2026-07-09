@@ -6,26 +6,22 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/Overwhelmed44/promeo/app/handlers/prometheus"
-	"github.com/Overwhelmed44/promeo/app/handlers/server"
+	"github.com/Overwhelmed44/promeo/app/auth"
+	"github.com/Overwhelmed44/promeo/app/handlers"
+	"github.com/Overwhelmed44/promeo/app/targets"
 )
 
-type App struct {
-	host string
-	port uint
+type App struct{}
+
+func NewApp() *App {
+	log.Println("Initializing app")
+
+	return &App{}
 }
 
-func (app *App) attachHandlers(mux *http.ServeMux, hm *server.HandlerManager) {
-	log.Println("Attaching handlers")
-
-	mux.HandleFunc("/register", hm.Register)
-	mux.HandleFunc("/targets", prometheus.GetTargets)
-}
-
-func (app *App) getServer(mux *http.ServeMux) *http.Server {
+func (app *App) getServer(mux *http.ServeMux, host string, port uint) *http.Server {
 	log.Println("Building server")
-
-	addr := fmt.Sprintf("%s:%d", app.host, app.port)
+	addr := fmt.Sprintf("%s:%d", host, port)
 
 	return &http.Server{
 		Addr:    addr,
@@ -33,23 +29,14 @@ func (app *App) getServer(mux *http.ServeMux) *http.Server {
 	}
 }
 
-func NewApp() *App {
-	log.Println("Initializing app")
-
-	return &App{
-		host: "",
-		port: 0,
-	}
-}
-
 func (app *App) Run(host string, port uint) {
-	app.host = host
-	app.port = port
+	am := auth.NewAuthManager(os.Getenv("API_SECRET_KEY"))
+	tm := targets.NewTargetManager()
 
 	mux := http.NewServeMux()
-	hm := server.NewHandlerManager(os.Getenv("API_SECRET_KEY"))
-	app.attachHandlers(mux, hm)
-	server := app.getServer(mux)
+	hm := handlers.NewHandlerManager(mux, am, tm)
+	hm.AttachHandlers()
+	server := app.getServer(mux, host, port)
 
 	log.Println("Listening")
 	server.ListenAndServe()

@@ -1,4 +1,4 @@
-package server
+package auth
 
 import (
 	"fmt"
@@ -6,8 +6,18 @@ import (
 	"strings"
 )
 
-func (h *HandlerManager) AuthRequest(headers http.Header) bool {
-	if len(h.apiSecretKey) == 0 {
+type AuthManager struct {
+	Secret string
+}
+
+func NewAuthManager(secret string) *AuthManager {
+	return &AuthManager{
+		Secret: secret,
+	}
+}
+
+func (am *AuthManager) AuthRequest(headers http.Header) bool {
+	if len(am.Secret) == 0 {
 		return true
 	}
 
