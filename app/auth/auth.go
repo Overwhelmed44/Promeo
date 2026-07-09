@@ -1,9 +1,11 @@
 package auth
 
 import (
-	"fmt"
+	"log"
 	"net/http"
 	"strings"
+
+	jwt "github.com/golang-jwt/jwt/v5"
 )
 
 type AuthManager struct {
@@ -11,6 +13,12 @@ type AuthManager struct {
 }
 
 func NewAuthManager(secret string) *AuthManager {
+	if len(secret) == 0 {
+		log.Printf("%sNo SECRET_KEY provided%s\n", "\033[31m", "\033[0m")
+	} else {
+		log.Println("Running with secret key set")
+	}
+
 	return &AuthManager{
 		Secret: secret,
 	}
@@ -37,8 +45,9 @@ func (am *AuthManager) AuthRequest(headers http.Header) bool {
 		return false
 	}
 
-	// Process the token
-	fmt.Printf("token: %s\n", token)
+	jwtToken, err := jwt.Parse(token, func(token *jwt.Token) (any, error) {
+		return []byte(am.Secret), nil
+	})
 
-	return true
+	return err == nil && jwtToken.Valid
 }

@@ -1,2 +1,4 @@
 github.com/dmitrymomot/saaskit v0.0.0-20250811192626-6067653e2e28 h1:Bl1nTrTnL76cXEBkid/DYh93LrbXNoVn56seupsoyhA=
 github.com/dmitrymomot/saaskit v0.0.0-20250811192626-6067653e2e28/go.mod h1:so1FH/WMrnhGbUB/m5XYzesFz9v0iXeickXsGr74pSM=
+github.com/golang-jwt/jwt/v5 v5.3.1 h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=
+github.com/golang-jwt/jwt/v5 v5.3.1/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=

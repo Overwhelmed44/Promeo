@@ -20,6 +20,7 @@ func (hm *HandlerManager) Register(w http.ResponseWriter, r *http.Request) {
 
 	aStatus := hm.am.AuthRequest(r.Header)
 	if !aStatus {
+		log.Println("Unauthorized access prevented")
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 
 		return
