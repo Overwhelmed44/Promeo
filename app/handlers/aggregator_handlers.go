@@ -2,11 +2,9 @@ package handlers
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
-	"strings"
 
 	"github.com/dmitrymomot/saaskit/pkg/clientip"
 )
@@ -42,24 +40,28 @@ func (hm *HandlerManager) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var addr string
+	var host string
+	var ports []uint
 	if rData.Addr != nil {
-		addr = *rData.Addr
+		addrF := *rData.Addr
 
-		if !strings.Contains(addr, ":") {
-			http.Error(w, "Bad request: Port is not present", http.StatusBadRequest)
-
-			return
+		if addrF.Host == nil {
+			host = clientip.GetIP(r)
+		} else {
+			host = *addrF.Host
 		}
+
+		ports = addrF.Ports
 	} else {
-		addr = fmt.Sprintf("%s:9100", clientip.GetIP(r))
+		host = clientip.GetIP(r)
+		ports = []uint{9100}
 	}
 
-	ex := hm.tm.AddTarget(addr, rData.Labels)
+	ex := hm.tm.AddTarget(host, ports, rData.Labels)
 
 	if ex {
-		log.Printf("Node verified: %s\n", addr)
+		log.Printf("Node refreshed: %s\n", host)
 	} else {
-		log.Printf("Node registered: %s\n", addr)
+		log.Printf("Node registered: %s\n", host)
 	}
 }

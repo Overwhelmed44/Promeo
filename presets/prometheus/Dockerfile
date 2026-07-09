@@ -1,6 +1,6 @@
 ARG PROMEO_TAG=861b6c6
 
-FROM ghcr.io/overwhelmed44/promeo:${PROMEO_TAG}
+FROM prm 
 USER root
 WORKDIR /
 RUN apk update && apk add --no-cache prometheus supervisor

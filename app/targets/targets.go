@@ -2,16 +2,16 @@ package targets
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"os"
 )
 
-type target map[string]map[string]string
 type promTarget struct {
-	Hosts  []string          `json:"hosts"`
-	Labels map[string]string `json:"labels"`
+	Targets []string          `json:"targets"`
+	Labels  map[string]string `json:"labels"`
 }
-type storeTargets target
+type storeTargets map[string]promTarget
 
 type TargetManager struct {
 	targets  storeTargets
@@ -59,13 +59,19 @@ func NewTargetManager() *TargetManager {
 	return ntm
 }
 
-func (tm *TargetManager) AddTarget(host string, labels map[string]string) bool {
+func (tm *TargetManager) AddTarget(host string, ports []uint, labels map[string]string) bool {
 	_, ex := tm.targets[host]
+	hosts := []string{}
 
-	if !ex {
-		tm.targets[host] = labels
-		tm.dump()
+	for _, port := range ports {
+		hosts = append(hosts, fmt.Sprintf("%s:%d", host, port))
 	}
+
+	tm.targets[host] = promTarget{
+		Targets: hosts,
+		Labels:  labels,
+	}
+	tm.dump()
 
 	return ex
 }
@@ -78,10 +84,10 @@ func (tm *TargetManager) RemoveTarget(host string) {
 func (tm *TargetManager) GetTargets() []promTarget {
 	pt := []promTarget{}
 
-	for targetHost, labels := range tm.targets {
+	for _, targetData := range tm.targets {
 		pt = append(pt, promTarget{
-			Hosts:  []string{targetHost},
-			Labels: labels,
+			Targets: targetData.Targets,
+			Labels:  targetData.Labels,
 		})
 	}
 
