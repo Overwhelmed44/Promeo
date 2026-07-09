@@ -24,11 +24,12 @@ func NewAuthManager(secret string) *AuthManager {
 	}
 }
 
-func (am *AuthManager) AuthRequest(headers http.Header) bool {
-	if len(am.Secret) == 0 {
+func (am *AuthManager) AuthRequest(r *http.Request) bool {
+	if len(am.Secret) == 0 || strings.HasPrefix(r.RemoteAddr, "127.0.0.1:") || strings.HasPrefix(r.RemoteAddr, "[::1]") {
 		return true
 	}
 
+	headers := r.Header
 	auth := headers.Get("Authorization")
 
 	if len(auth) == 0 {

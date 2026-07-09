@@ -7,6 +7,14 @@ import (
 )
 
 func (hm *HandlerManager) GetTargets(w http.ResponseWriter, r *http.Request) {
+	aStatus := hm.am.AuthRequest(r)
+	if !aStatus {
+		log.Println("Unauthorized access prevented")
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 
