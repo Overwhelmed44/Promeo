@@ -5,17 +5,24 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
+	"time"
 )
 
 type promTarget struct {
 	Targets []string          `json:"targets"`
 	Labels  map[string]string `json:"labels"`
 }
-type storeTargets map[string]promTarget
+type storeTarget struct {
+	promTarget
+	LastRefreshed int64
+}
+type storeTargets map[string]storeTarget
 
 type TargetManager struct {
-	targets  storeTargets
-	savePath string
+	targets      storeTargets
+	savePath     string
+	expiresAfter int64
 }
 
 func (tm *TargetManager) load() {
@@ -47,12 +54,17 @@ func (tm *TargetManager) dump() error {
 	return os.WriteFile(tm.savePath, b, 0644)
 }
 
-func NewTargetManager() *TargetManager {
+func NewTargetManager(expiresAfter string) *TargetManager {
 	savePath := "/promeo/targets.json"
+	ea, err := strconv.Atoi(expiresAfter)
+	if err != nil {
+		ea = 86400
+	}
 
 	ntm := &TargetManager{
-		targets:  make(storeTargets),
-		savePath: savePath,
+		targets:      make(storeTargets),
+		savePath:     savePath,
+		expiresAfter: int64(ea),
 	}
 	ntm.load()
 
@@ -67,29 +79,43 @@ func (tm *TargetManager) AddTarget(host string, ports []uint, labels map[string]
 		hosts = append(hosts, fmt.Sprintf("%s:%d", host, port))
 	}
 
-	tm.targets[host] = promTarget{
-		Targets: hosts,
-		Labels:  labels,
+	tm.targets[host] = storeTarget{
+		promTarget: promTarget{
+			Targets: hosts,
+			Labels:  labels,
+		},
+		LastRefreshed: time.Now().UTC().Unix(),
 	}
 	tm.dump()
 
 	return ex
 }
 
-func (tm *TargetManager) RemoveTarget(host string) {
-	delete(tm.targets, host)
+func (tm *TargetManager) RemoveTargets(hosts []string) {
+	for _, host := range hosts {
+		delete(tm.targets, host)
+	}
 	tm.dump()
 }
 
 func (tm *TargetManager) GetTargets() []promTarget {
 	pt := []promTarget{}
+	expired := []string{}
 
-	for _, targetData := range tm.targets {
+	for host, targetData := range tm.targets {
+		if targetData.LastRefreshed+tm.expiresAfter < time.Now().UTC().Unix() {
+			log.Printf("Host %s expired\n", host)
+			expired = append(expired, host)
+
+			continue
+		}
+
 		pt = append(pt, promTarget{
 			Targets: targetData.Targets,
 			Labels:  targetData.Labels,
 		})
 	}
+	tm.RemoveTargets(expired)
 
 	return pt
 }

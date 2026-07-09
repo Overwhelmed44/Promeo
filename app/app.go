@@ -31,7 +31,7 @@ func (app *App) getServer(mux *http.ServeMux, host string, port uint) *http.Serv
 
 func (app *App) Run(host string, port uint) {
 	am := auth.NewAuthManager(os.Getenv("SECRET_KEY"))
-	tm := targets.NewTargetManager()
+	tm := targets.NewTargetManager(os.Getenv("EXPIRES_AFTER"))
 
 	mux := http.NewServeMux()
 	hm := handlers.NewHandlerManager(mux, am, tm)
